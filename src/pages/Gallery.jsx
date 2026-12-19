@@ -17,7 +17,7 @@ const videoReels = [
   { id: 6, file: "/video-6.mp4", title: "Safari & Trail Edit 6" },
 ];
 
-const exts = [".jpeg", ".jpg", ".png"];
+const exts = [".webp", ".jpeg", ".jpg", ".png"];
 
 function PhotoSlot({ photo, onSelect }) {
   const [extIndex, setExtIndex] = useState(0);
@@ -62,7 +62,7 @@ function PhotoSlot({ photo, onSelect }) {
             {photo.label}
           </p>
           <p className="mt-0.5 break-all text-[11px] text-ink-900/75">
-            public{photo.base}.jpeg
+            public{photo.base}.webp
           </p>
         </div>
       )}

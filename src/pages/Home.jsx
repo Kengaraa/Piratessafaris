@@ -52,7 +52,7 @@ const why = [
 ];
 
 const previewPhotos = [
-  { id: 1, file: "/gallery-1.jpeg", label: "Oloolua Nature Trail & Thiba Falls" },
+  { id: 1, file: "/gallery-1.webp", label: "Oloolua Nature Trail & Thiba Falls" },
   { id: 2, file: "/gallery-2.jpeg", label: "Piratessafaris group hike" },
   { id: 3, file: "/gallery-3.jpeg", label: "Trail adventure memories" },
   { id: 4, file: "/gallery-4.jpeg", label: "Pirates of the Savanna crew" },
