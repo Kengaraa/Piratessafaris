@@ -26,13 +26,13 @@ export function PackageCard({ p }) {
     <Link to={`/packages/${p.slug}`} className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-ink-900/10 transition hover:shadow-lg">
       <SafeImg src={p.image_url} alt={p.title} className="h-52 w-full transition duration-500 group-hover:scale-105" />
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center gap-4 text-xs text-ink-900/60">
+        <div className="flex items-center gap-4 text-xs text-ink-900/85">
           <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{p.destination}</span>
           <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{p.days} days</span>
         </div>
         <h3 className="mt-2 text-lg font-semibold leading-snug">{p.title}</h3>
-        <p className="mt-1 line-clamp-2 text-sm text-ink-900/70">{p.summary}</p>
-        <p className="mt-auto pt-4 text-sm text-ink-900/60">From <span className="text-lg font-bold text-ink-900">{money(p.price, p.currency)}</span> per person</p>
+        <p className="mt-1 line-clamp-2 text-sm text-ink-900/85">{p.summary}</p>
+        <p className="mt-auto pt-4 text-sm text-ink-900/85">From <span className="text-lg font-bold text-ink-900">{money(p.price, p.currency)}</span> per person</p>
       </div>
     </Link>
   )
