@@ -12,6 +12,7 @@ import {
   Camera,
   ArrowRight,
   Phone,
+  Compass,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { PackageCard, Spinner } from "../components/UI";
@@ -51,10 +52,10 @@ const why = [
 ];
 
 const previewPhotos = [
-  { id: 1, file: "/gallery-1.jpeg", label: "Image 1" },
-  { id: 2, file: "/gallery-2.jpeg", label: "Image 2" },
-  { id: 3, file: "/gallery-3.jpeg", label: "Image 3" },
-  { id: 4, file: "/gallery-4.jpeg", label: "Image 4" },
+  { id: 1, file: "/gallery-1.jpeg", label: "Oloolua Nature Trail & Thiba Falls" },
+  { id: 2, file: "/gallery-2.jpeg", label: "Piratessafaris group hike" },
+  { id: 3, file: "/gallery-3.jpeg", label: "Trail adventure memories" },
+  { id: 4, file: "/gallery-4.jpeg", label: "Pirates of the Savanna crew" },
 ];
 
 function PreviewCard({ slot }) {
@@ -69,6 +70,10 @@ function PreviewCard({ slot }) {
         <img
           src={slot.file}
           alt={slot.label}
+          loading="lazy"
+          decoding="async"
+          width="400"
+          height="300"
           onError={() => setMissing(true)}
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
@@ -76,7 +81,7 @@ function PreviewCard({ slot }) {
         <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
           <Camera className="h-7 w-7 text-brass-500" />
           <p className="mt-2 font-semibold text-ink-900">{slot.label}</p>
-          <p className="mt-0.5 text-xs text-ink-900/50">public{slot.file}</p>
+          <p className="mt-0.5 text-xs text-ink-900/70">public{slot.file}</p>
         </div>
       )}
     </Link>
@@ -101,18 +106,23 @@ export default function Home() {
   return (
     <>
       {/* HERO SECTION */}
-      <section className="relative isolate overflow-hidden bg-ink-900 text-white">
+      <section className="relative isolate overflow-hidden bg-ink-950 text-white">
         <img
-          src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1800&q=80"
-          alt=""
+          src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1400&q=75&auto=format&fit=crop"
+          alt="Kenya savanna safari landscape at sunset"
+          fetchPriority="high"
+          decoding="sync"
           onError={(e) => e.currentTarget.remove()}
-          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40"
+          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45"
         />
         <div className="container-x py-24 sm:py-32">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brass-400/40 bg-ink-950/60 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-brass-300 backdrop-blur-sm">
+            <Compass className="h-3.5 w-3.5" /> Pirates of the Savanna
+          </p>
           <h1 className="max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">
-            wild places, planned properly.
+            Wild places, planned properly.
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-white/80">
+          <p className="mt-5 max-w-xl text-lg text-white/90">
             Book safaris, beach holidays and international tours with
             Piratessafaris, from first idea to the last sunset.
           </p>
@@ -121,15 +131,15 @@ export default function Home() {
               e.preventDefault();
               nav(`/packages?q=${encodeURIComponent(q)}`);
             }}
-            className="mt-8 flex max-w-xl gap-2 rounded-xl bg-white p-2"
+            className="mt-8 flex max-w-xl gap-2 rounded-xl bg-white p-2 shadow-lg"
           >
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-900/40" />
+              <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-900/60" />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search destination or package"
-                className="w-full rounded-lg py-3 pl-10 pr-3 text-ink-900 focus:outline-none"
+                className="w-full rounded-lg py-3 pl-10 pr-3 text-ink-900 placeholder:text-ink-900/60 focus:outline-none"
                 aria-label="Search packages"
               />
             </div>
@@ -144,11 +154,11 @@ export default function Home() {
           <Link
             key={k}
             to={`/packages?category=${k}`}
-            className="rounded-2xl bg-white p-6 ring-1 ring-ink-900/10 transition hover:ring-brass-500"
+            className="rounded-2xl bg-white p-6 ring-1 ring-ink-900/10 transition hover:shadow-md hover:ring-brass-500"
           >
-            <Icon className="h-8 w-8 text-brass-500" />
-            <h2 className="mt-4 text-xl font-semibold">{t}</h2>
-            <p className="mt-1 text-sm text-ink-900/70">{d}</p>
+            <Icon className="h-8 w-8 text-brass-600" />
+            <h2 className="mt-4 text-xl font-semibold text-ink-900">{t}</h2>
+            <p className="mt-1 text-sm text-ink-900/75">{d}</p>
           </Link>
         ))}
       </section>
@@ -160,14 +170,22 @@ export default function Home() {
             <img
               src="/logo.jpeg"
               alt="Piratessafaris - Pirates of the Savanna"
-              className="h-60 w-60 rounded-full border-4 border-brass-500/30 object-cover shadow-xl"
+              loading="lazy"
+              decoding="async"
+              width="240"
+              height="240"
+              className="h-60 w-60 rounded-full border-4 border-brass-500/40 object-cover shadow-xl"
             />
           </div>
           <div className="lg:col-span-8">
-            <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-brass-600">
+            <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-brass-700">
               <img
                 src="/logo.jpeg"
                 alt=""
+                loading="lazy"
+                decoding="async"
+                width="20"
+                height="20"
                 className="h-5 w-5 rounded-full object-cover"
               />{" "}
               About Piratessafaris
@@ -203,10 +221,10 @@ export default function Home() {
       {/* FEATURED PACKAGES */}
       <section className="container-x py-16">
         <div className="mb-8 flex items-end justify-between">
-          <h2 className="text-3xl font-bold">Featured packages</h2>
+          <h2 className="text-3xl font-bold text-ink-900">Featured packages</h2>
           <Link
             to="/packages"
-            className="text-sm font-semibold text-brass-600 hover:underline"
+            className="text-sm font-semibold text-brass-700 hover:underline"
           >
             View all packages
           </Link>
@@ -218,12 +236,16 @@ export default function Home() {
             <img
               src="/logo.jpeg"
               alt="Piratessafaris"
+              loading="lazy"
+              decoding="async"
+              width="48"
+              height="48"
               className="mx-auto h-12 w-12 rounded-full object-cover"
             />
             <h3 className="mt-3 text-2xl font-bold text-ink-900">
               New Curated Safari &amp; Holiday Packages Coming Soon!
             </h3>
-            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-900/75">
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-900/80">
               Our team is currently finalizing fresh seasonal rates and
               exclusive itineraries for our upcoming safaris, coastal escapes,
               and international tours. In the meantime, we would love to tailor
@@ -258,7 +280,7 @@ export default function Home() {
         <div className="container-x">
           <div className="mb-8 flex items-end justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-wider text-brass-600">
+              <p className="text-sm font-semibold uppercase tracking-wider text-brass-700">
                 Snapshots
               </p>
               <h2 className="mt-1 text-3xl font-bold text-ink-900">
@@ -267,7 +289,7 @@ export default function Home() {
             </div>
             <Link
               to="/gallery"
-              className="flex items-center gap-1 text-sm font-semibold text-brass-600 hover:underline"
+              className="flex items-center gap-1 text-sm font-semibold text-brass-700 hover:underline"
             >
               View full gallery <ArrowRight className="h-4 w-4" />
             </Link>
@@ -281,7 +303,7 @@ export default function Home() {
       </section>
 
       {/* WHY TRAVEL WITH US + CUSTOM BOOKING CTA */}
-      <section className="bg-ink-900 py-16 text-white">
+      <section className="bg-ink-950 py-16 text-white">
         <div className="container-x">
           <h2 className="text-3xl font-bold">Why travel with Piratessafaris</h2>
           <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -289,17 +311,17 @@ export default function Home() {
               <div key={t}>
                 <Icon className="h-7 w-7 text-brass-400" />
                 <h3 className="mt-3 font-semibold">{t}</h3>
-                <p className="mt-1 text-sm text-white/70">{d}</p>
+                <p className="mt-1 text-sm text-white/85">{d}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/15 bg-white/5 p-6 sm:flex-row sm:items-center">
+          <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-brass-500/30 bg-white/5 p-6 sm:flex-row sm:items-center">
             <div>
               <h3 className="text-xl font-bold">
                 Have a custom itinerary or group trip in mind?
               </h3>
-              <p className="mt-1 text-sm text-white/75">
+              <p className="mt-1 text-sm text-white/85">
                 Send an email request or message Alex on WhatsApp for a
                 personalized quote.
               </p>
