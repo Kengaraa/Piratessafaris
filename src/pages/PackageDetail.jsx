@@ -5,6 +5,8 @@ import { supabase, money, WHATSAPP } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { SafeImg, Spinner, Alert } from '../components/UI'
 
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY
+
 export default function PackageDetail() {
   const { slug } = useParams()
   const { user } = useAuth()
@@ -38,28 +40,32 @@ export default function PackageDetail() {
       return setErr(error.message)
     }
 
-    try {
-      await fetch('https://formsubmit.co/ajax/piratessafaris@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `New Package Booking Request: ${p.title}`,
-          _template: 'table',
-          Package: p.title,
-          Destination: p.destination,
-          Customer_Email: user.email || 'Signed-in user',
-          Travel_Date: f.travel_date,
-          Adults: Number(f.adults),
-          Children: Number(f.children),
-          Estimated_Total: money(total, p.currency),
-          Notes: f.notes || 'None',
-        }),
-      })
-    } catch {
-      // Ignore email network errors so the saved booking still completes cleanly
+    if (WEB3FORMS_KEY) {
+      try {
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: `New Package Booking Request: ${p.title}`,
+            from_name: 'Piratessafaris Website',
+            package: p.title,
+            destination: p.destination,
+            customer_email: user.email || 'Signed-in user',
+            ...(user.email ? { replyto: user.email } : {}),
+            travel_date: f.travel_date,
+            adults: Number(f.adults),
+            children: Number(f.children),
+            estimated_total: money(total, p.currency),
+            message: f.notes || 'None',
+          }),
+        })
+      } catch {
+        // Ignore email network errors so the saved booking still completes cleanly
+      }
     }
 
     setBusy(false)
@@ -72,7 +78,7 @@ export default function PackageDetail() {
       <SafeImg src={p.image_url} alt={p.title} className="h-64 w-full rounded-2xl sm:h-96" />
       <div className="mt-8 grid gap-10 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <div className="flex gap-5 text-sm text-ink-900/70">
+          <div className="flex gap-5 text-sm text-ink-900/80">
             <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{p.destination}</span>
             <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{p.days} days</span>
           </div>
@@ -81,12 +87,12 @@ export default function PackageDetail() {
           {p.highlights?.length > 0 && (<>
             <h2 className="mt-8 text-xl font-semibold">What is included</h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {p.highlights.map(h => <li key={h} className="flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-brass-600" />{h}</li>)}
+              {p.highlights.map(h => <li key={h} className="flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-brass-700" />{h}</li>)}
             </ul>
           </>)}
         </div>
         <form onSubmit={submit} className="h-fit space-y-4 rounded-2xl bg-white p-6 ring-1 ring-ink-900/10 lg:sticky lg:top-24">
-          <p className="text-sm text-ink-900/60">From <span className="text-2xl font-bold text-ink-900">{money(p.price, p.currency)}</span> per adult</p>
+          <p className="text-sm text-ink-900/80">From <span className="text-2xl font-bold text-ink-900">{money(p.price, p.currency)}</span> per adult</p>
           <div><label className="label" htmlFor="d">Travel date</label>
             <input id="d" type="date" required min={tomorrow} value={f.travel_date} onChange={upd('travel_date')} className="input" /></div>
           <div className="grid grid-cols-2 gap-3">
