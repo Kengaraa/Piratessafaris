@@ -9,6 +9,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
+
 export default function Book() {
   const [inquiry, setInquiry] = useState({
     name: "",
@@ -21,7 +23,7 @@ export default function Book() {
     notes: "",
   });
   const [sending, setSending] = useState(false);
-  const [status, setStatus] = useState(null); // 'sent' | 'error'
+  const [status, setStatus] = useState(null); // 'sent' | 'fallback' | 'error'
 
   const formatMessage = () =>
     `Hello Piratessafaris! I would like to book/inquire about a trip:\n\n` +
@@ -34,36 +36,52 @@ export default function Book() {
     `Travelers: ${inquiry.guests}\n` +
     `Notes: ${inquiry.notes || "None"}`;
 
+  const openMailtoFallback = () => {
+    const subject = encodeURIComponent(
+      `Trip Booking Inquiry (${inquiry.tripType}) - ${inquiry.destination || "Piratessafaris"}`,
+    );
+    const body = encodeURIComponent(formatMessage());
+    window.location.href = `mailto:piratessafaris@gmail.com?subject=${subject}&body=${body}`;
+    setStatus("fallback");
+  };
+
   const handleEmailRequest = async (e) => {
     e.preventDefault();
     setSending(true);
     setStatus(null);
 
-    try {
-      const res = await fetch(
-        "https://formsubmit.co/ajax/piratessafaris@gmail.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            _subject: `New Trip Inquiry (${inquiry.tripType}) - ${inquiry.destination || "Piratessafaris"}`,
-            _template: "table",
-            Name: inquiry.name,
-            Email: inquiry.email,
-            Phone_WhatsApp: inquiry.phone || "Not provided",
-            Trip_Category: inquiry.tripType,
-            Destination: inquiry.destination || "Custom Trip",
-            Preferred_Dates: inquiry.dates || "Flexible",
-            Travelers: inquiry.guests,
-            Notes: inquiry.notes || "None",
-          }),
-        },
-      );
+    if (!WEB3FORMS_KEY) {
+      openMailtoFallback();
+      setSending(false);
+      return;
+    }
 
-      if (res.ok) {
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `New Trip Inquiry (${inquiry.tripType}) - ${inquiry.destination || "Piratessafaris"}`,
+          from_name: "Piratessafaris Website",
+          name: inquiry.name,
+          email: inquiry.email,
+          replyto: inquiry.email,
+          phone_whatsapp: inquiry.phone || "Not provided",
+          trip_category: inquiry.tripType,
+          destination: inquiry.destination || "Custom Trip",
+          preferred_dates: inquiry.dates || "Flexible",
+          travelers: inquiry.guests,
+          message: inquiry.notes || "None",
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
         setStatus("sent");
         setInquiry({
           name: "",
@@ -76,16 +94,10 @@ export default function Book() {
           notes: "",
         });
       } else {
-        throw new Error("Failed to send");
+        throw new Error(data.message || "Failed to send");
       }
     } catch {
-      // Fallback to mailto if offline or blocked
-      const subject = encodeURIComponent(
-        `Trip Booking Inquiry (${inquiry.tripType}) - ${inquiry.destination || "Piratessafaris"}`,
-      );
-      const body = encodeURIComponent(formatMessage());
-      window.location.href = `mailto:piratessafaris@gmail.com?subject=${subject}&body=${body}`;
-      setStatus("fallback");
+      openMailtoFallback();
     } finally {
       setSending(false);
     }
@@ -104,13 +116,13 @@ export default function Book() {
     <div className="py-16">
       <div className="container-x">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brass-600">
-            Custom Booking & Inquiries
+          <p className="text-sm font-semibold uppercase tracking-wider text-brass-700">
+            Custom Booking &amp; Inquiries
           </p>
           <h1 className="mt-2 text-4xl font-bold text-ink-900">
             Plan Your Next Adventure
           </h1>
-          <p className="mt-3 text-base text-ink-900/70">
+          <p className="mt-3 text-base text-ink-900/75">
             Share your preferred destination, travel dates, and group size. Send
             an email request directly to our team or start an instant WhatsApp
             chat with Alex.
@@ -121,9 +133,9 @@ export default function Book() {
           <div className="space-y-6 lg:col-span-5">
             <div>
               <h2 className="text-xl font-bold text-ink-900">
-                Direct Desk & Socials
+                Direct Desk &amp; Socials
               </h2>
-              <p className="mt-1 text-sm text-ink-900/70">
+              <p className="mt-1 text-sm text-ink-900/75">
                 Prefer reaching out directly? Use any of the channels below for
                 fast responses.
               </p>
@@ -138,7 +150,7 @@ export default function Book() {
               >
                 <Phone className="h-5 w-5 text-brass-600" />
                 <div>
-                  <p className="text-xs text-ink-900/60">
+                  <p className="text-xs text-ink-900/70">
                     WhatsApp / Call Alex
                   </p>
                   <p>0790 404 260</p>
@@ -151,7 +163,7 @@ export default function Book() {
               >
                 <Mail className="h-5 w-5 text-brass-600" />
                 <div>
-                  <p className="text-xs text-ink-900/60">Email Desk</p>
+                  <p className="text-xs text-ink-900/70">Email Desk</p>
                   <p>piratessafaris@gmail.com</p>
                 </div>
               </a>
@@ -164,7 +176,7 @@ export default function Book() {
               >
                 <Instagram className="h-5 w-5 text-brass-600" />
                 <div>
-                  <p className="text-xs text-ink-900/60">Instagram</p>
+                  <p className="text-xs text-ink-900/70">Instagram</p>
                   <p>@piratessafaris</p>
                 </div>
               </a>
@@ -177,7 +189,7 @@ export default function Book() {
               >
                 <Music2 className="h-5 w-5 text-brass-600" />
                 <div>
-                  <p className="text-xs text-ink-900/60">TikTok</p>
+                  <p className="text-xs text-ink-900/70">TikTok</p>
                   <p>@piratessafaris</p>
                 </div>
               </a>
@@ -190,7 +202,7 @@ export default function Book() {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold uppercase text-ink-900/70">
+                <label className="block text-xs font-semibold uppercase text-ink-900/75">
                   Full Name *
                 </label>
                 <input
@@ -204,7 +216,7 @@ export default function Book() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase text-ink-900/70">
+                <label className="block text-xs font-semibold uppercase text-ink-900/75">
                   Email Address *
                 </label>
                 <input
@@ -222,7 +234,7 @@ export default function Book() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold uppercase text-ink-900/70">
+                <label className="block text-xs font-semibold uppercase text-ink-900/75">
                   Phone / WhatsApp
                 </label>
                 <input
@@ -235,7 +247,7 @@ export default function Book() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase text-ink-900/70">
+                <label className="block text-xs font-semibold uppercase text-ink-900/75">
                   Trip Category
                 </label>
                 <select
@@ -257,7 +269,7 @@ export default function Book() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-semibold uppercase text-ink-900/70">
+                <label className="block text-xs font-semibold uppercase text-ink-900/75">
                   Destination
                 </label>
                 <input
@@ -270,7 +282,7 @@ export default function Book() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase text-ink-900/70">
+                <label className="block text-xs font-semibold uppercase text-ink-900/75">
                   Preferred Dates
                 </label>
                 <input
@@ -283,7 +295,7 @@ export default function Book() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase text-ink-900/70">
+                <label className="block text-xs font-semibold uppercase text-ink-900/75">
                   Travelers
                 </label>
                 <input
@@ -298,7 +310,7 @@ export default function Book() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-ink-900/70">
+              <label className="block text-xs font-semibold uppercase text-ink-900/75">
                 Trip Details / Special Requests
               </label>
               <textarea
