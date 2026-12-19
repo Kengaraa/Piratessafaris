@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Camera, Film, X, ArrowRight } from "lucide-react";
 
@@ -43,6 +43,8 @@ function PhotoSlot({ photo, onSelect }) {
             alt={photo.label}
             loading="lazy"
             decoding="async"
+            width="400"
+            height="300"
             onLoad={() => setLoaded(true)}
             onError={() => {
               setLoaded(false);
@@ -55,11 +57,11 @@ function PhotoSlot({ photo, onSelect }) {
         </>
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center p-3 text-center">
-          <Camera className="h-6 w-6 text-brass-500" />
+          <Camera className="h-6 w-6 text-brass-600" />
           <p className="mt-1.5 text-xs font-semibold text-ink-900 sm:text-sm">
             {photo.label}
           </p>
-          <p className="mt-0.5 break-all text-[11px] text-ink-900/50">
+          <p className="mt-0.5 break-all text-[11px] text-ink-900/75">
             public{photo.base}.jpeg
           </p>
         </div>
@@ -72,7 +74,7 @@ function VideoSlot({ reel }) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl bg-ink-900 text-white shadow-sm ring-1 ring-ink-900/10">
+    <div className="flex flex-col overflow-hidden rounded-2xl bg-ink-950 text-white shadow-sm ring-1 ring-ink-900/10">
       <div className="relative aspect-[4/5] w-full bg-black">
         {!failed ? (
           <video
@@ -86,12 +88,12 @@ function VideoSlot({ reel }) {
             Your browser does not support MP4 video playback.
           </video>
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-ink-900/95 p-5 text-center">
+          <div className="flex h-full w-full flex-col items-center justify-center bg-ink-950/95 p-5 text-center">
             <Film className="h-8 w-8 text-brass-400" />
             <p className="mt-3 text-sm font-semibold text-white">
               {reel.title}
             </p>
-            <p className="mt-1 text-xs text-white/65">
+            <p className="mt-1 text-xs text-white/80">
               Check that <span className="font-mono">public{reel.file}</span>{" "}
               exists, is under 100 MB on GitHub, and uses H.264 MP4 format.
             </p>
@@ -100,7 +102,7 @@ function VideoSlot({ reel }) {
       </div>
       <div className="border-t border-white/10 px-4 py-3">
         <p className="text-sm font-semibold text-white">{reel.title}</p>
-        <p className="text-xs text-white/60">
+        <p className="text-xs text-white/80">
           Piratessafaris • Pirates of the Savanna
         </p>
       </div>
@@ -111,18 +113,27 @@ function VideoSlot({ reel }) {
 export default function Gallery() {
   const [selected, setSelected] = useState(null);
 
+  useEffect(() => {
+    if (!selected) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selected]);
+
   return (
     <div className="py-10 sm:py-16">
       <div className="container-x">
         {/* PHOTO GALLERY HEADER */}
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-brass-600 sm:text-sm">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brass-700 sm:text-sm">
             Captured Moments
           </p>
           <h1 className="mt-2 text-3xl font-bold text-ink-900 sm:text-4xl">
             Adventure Gallery
           </h1>
-          <p className="mt-3 text-sm text-ink-900/70 sm:text-base">
+          <p className="mt-3 text-sm text-ink-900/80 sm:text-base">
             From Oloolua Nature Trail &amp; Thiba Falls to the Maasai Mara and
             Diani coast—explore real snapshots from the road with
             Piratessafaris.
@@ -142,13 +153,13 @@ export default function Gallery() {
           className="mt-14 border-t border-ink-900/10 pt-12 sm:mt-20 sm:pt-16"
         >
           <div className="max-w-2xl">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brass-600 sm:text-sm">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brass-700 sm:text-sm">
               <Film className="h-4 w-4" /> Motion &amp; Highlights
             </p>
             <h2 className="mt-2 text-2xl font-bold text-ink-900 sm:text-3xl">
               Video Edits &amp; Adventure Reels
             </h2>
-            <p className="mt-2 text-sm text-ink-900/70 sm:text-base">
+            <p className="mt-2 text-sm text-ink-900/80 sm:text-base">
               Experience the energy of the trail, waterfalls, and game drives in
               motion.
             </p>
@@ -162,12 +173,12 @@ export default function Gallery() {
         </section>
 
         {/* BOTTOM CTA */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-3xl bg-ink-900 p-6 text-white sm:mt-16 sm:flex-row sm:items-center sm:p-8">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-3xl bg-ink-950 p-6 text-white sm:mt-16 sm:flex-row sm:items-center sm:p-8">
           <div>
             <h2 className="text-xl font-bold sm:text-2xl">
               Ready to make your own safari memories?
             </h2>
-            <p className="mt-1 text-sm text-white/75">
+            <p className="mt-1 text-sm text-white/85">
               Tell us your dream destination and let Piratessafaris handle the
               rest.
             </p>
@@ -184,6 +195,9 @@ export default function Gallery() {
       {/* LIGHTBOX MODAL */}
       {selected && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selected.label}
           onClick={() => setSelected(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
         >
